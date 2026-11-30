@@ -14,8 +14,8 @@
   --accent: #12d6be; /* Kap ring, teal end */
   --violet: #6458f5; /* Kap ring, violet start: the logo and hero light only */
   --rec: #ff453a; /* The record button, as in the app */
-  /* Shadows lean violet, so even the gray parts sit in the ring's light. */
-  --shade: 38 30 92;
+  /* Neutral shadows, so the only color on the page comes from the ring and the demo. */
+  --shade: 24 24 27;
 
   /* shadcn tokens, mapped onto the palette above. The page is deliberately light only. */
   --background: var(--ground);
@@ -43,7 +43,6 @@
   --z-chrome: 20;
   --z-toast: 30;
   --z-nav: 40;
-  --z-grain: 50;
 }
 
 @theme inline {
@@ -101,13 +100,6 @@
   --tone-wash: color-mix(in oklch, var(--tone) 13%, white);
 }
 
-/* The hero heading's text, lit from the left. */
-@utility text-hero {
-  background-image: linear-gradient(90deg, #000000, #666666);
-  background-clip: text;
-  color: transparent;
-}
-
 /* A dotted desk, as if the page itself were under the cropper, lit violet from one corner and teal from the other. */
 @utility bg-dots {
   background-color: var(--raised);
@@ -156,39 +148,9 @@
   box-shadow:
     0 0 0 1px var(--ink),
     0 2px 4px rgb(24 24 27 / 0.2),
-    0 10px 24px -10px color-mix(in oklch, var(--violet) 70%, transparent),
+    0 10px 24px -10px rgb(24 24 27 / 0.35),
     inset 0 1px 0 rgb(255 255 255 / 0.18),
     inset 0 -1px 0 rgb(0 0 0 / 0.4);
-}
-
-/*
- * A field of dots behind the hero, like the grid under the cropper, colored along the ring from violet to teal over
- * a soft wash of the same two colors. The larger teal dots show only around --x and --y, which follow the pointer.
- */
-.dot-field {
-  background:
-    radial-gradient(45% 65% at 20% 35%, color-mix(in oklch, var(--violet) 30%, transparent), transparent),
-    radial-gradient(45% 65% at 80% 45%, color-mix(in oklch, var(--accent) 32%, transparent), transparent);
-  /* Fades to nothing at every edge, so the field never shows the section's box. */
-  mask-image: radial-gradient(closest-side at 50% 45%, #000 35%, transparent 100%);
-}
-.dot-field::before,
-.dot-field::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  mask-image: radial-gradient(circle at 2px 2px, #000 var(--dot-size), transparent 0);
-  mask-size: 20px 20px;
-}
-.dot-field::before {
-  --dot-size: 1.25px;
-  background-image: linear-gradient(100deg, var(--violet), var(--accent));
-  opacity: 0.55;
-}
-.dot-field::after {
-  --dot-size: 2px;
-  background-image: radial-gradient(280px circle at var(--x, 50%) var(--y, 30%), var(--accent) 30%, transparent);
-  transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
@@ -209,16 +171,6 @@
   }
   html {
     caret-color: var(--violet);
-  }
-  /* Fine film grain over everything, so the color washes read as a printed surface rather than flat fills. */
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: var(--z-grain);
-    pointer-events: none;
-    opacity: 0.045;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
   h1,
   h2,
