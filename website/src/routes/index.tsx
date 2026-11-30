@@ -16,7 +16,7 @@ import {
 } from "@phosphor-icons/react";
 import { createFileRoute } from "@tanstack/react-router";
 import { cn } from "cn";
-import type { CSSProperties, PointerEvent, ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { AreaPickerDemo } from "@/components/area-picker-demo";
 import { CopyCommand } from "@/components/copy-command";
@@ -52,14 +52,14 @@ const navigation = [
   ["faq", "FAQ"],
 ] as const;
 
-/** Six keys in two staggered rows, like a keyboard: a bold claim, then the plain reason. */
+/** Six keys in two staggered rows, like a keyboard: what it does, then how. */
 const keys: { icon: Icon; title: string; text: string }[] = [
-  { icon: SelectionIcon, title: "Any area.", text: "Drag a box, type a size, or pick a window." },
-  { icon: WaveformIcon, title: "Both sides.", text: "System audio and your microphone, in sync." },
-  { icon: PauseIcon, title: "Pause.", text: "Carry on later without encoding twice." },
-  { icon: ScissorsIcon, title: "Trim.", text: "Two handles and a looping preview." },
-  { icon: FilmStripIcon, title: "Four formats.", text: "GIF, MP4, HEVC and APNG." },
-  { icon: ArrowsClockwiseIcon, title: "Current.", text: "Updates arrive in the background." },
+  { icon: SelectionIcon, title: "Any area", text: "Drag a box, type a size, or pick a window" },
+  { icon: WaveformIcon, title: "System audio and mic", text: "Both recorded together, in sync" },
+  { icon: PauseIcon, title: "Pause and resume", text: "Carry on later without encoding twice" },
+  { icon: ScissorsIcon, title: "Trim", text: "Two handles and a looping preview" },
+  { icon: FilmStripIcon, title: "Four formats", text: "GIF, MP4, HEVC and APNG" },
+  { icon: ArrowsClockwiseIcon, title: "Updates itself", text: "New versions install in the background" },
 ];
 
 const formats = [
@@ -71,21 +71,9 @@ const formats = [
 
 const scaleOptions = ["1280 x 720 (Original)", "960 x 540 (75%)", "640 x 360 (50%)", "422 x 237 (33%)"];
 
-/** Moves the dot field's teal spotlight to the pointer, by CSS variables so nothing re-renders. */
-function followPointer(event: PointerEvent<HTMLElement>) {
-  if (event.pointerType !== "mouse") return;
-  const bounds = event.currentTarget.getBoundingClientRect();
-  event.currentTarget.style.setProperty("--x", `${event.clientX - bounds.left}px`);
-  event.currentTarget.style.setProperty("--y", `${event.clientY - bounds.top}px`);
-}
-
 /** Places an item at `index` of `count` along the Kap ring, from violet to teal; read by the `tone` utility. */
 function ringStop(index: number, count: number) {
   return { "--p": `${Math.round((index / Math.max(count - 1, 1)) * 100)}%` } as CSSProperties;
-}
-
-function DotField() {
-  return <div aria-hidden="true" className="dot-field pointer-events-none absolute inset-0 -z-10" />;
 }
 
 function Key({ children, active, className }: { children: ReactNode; active?: boolean; className?: string }) {
@@ -149,38 +137,43 @@ function Home() {
 
       <div className="mx-auto max-w-300">
         <main id="main">
-          <section id="top" aria-labelledby="hero-title" onPointerMove={followPointer} className="relative isolate pt-24 pb-16 text-center sm:pt-32">
-            <DotField />
+          <section id="top" aria-labelledby="hero-title" className="pt-20 pb-12 text-center sm:pt-24">
             {/* A CSS entrance, so the prerendered headline plays on first paint instead of waiting hidden for JavaScript. */}
             <div className="animate-in fade-in slide-in-from-bottom-6 mx-auto grid max-w-170 justify-items-center gap-6 duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none">
-              <h1 id="hero-title" className="text-hero text-5xl font-semibold tracking-[-0.04em] sm:text-7xl">
-                Record any part of your Mac.
+              <h1 id="hero-title" className="text-5xl font-semibold tracking-[-0.04em] sm:text-7xl">
+                Record any part of your Mac
               </h1>
               <p className="text-muted-foreground max-w-[52ch] text-lg sm:text-xl">
                 A fast, native screen recorder. Pick an area, a window or a screen, trim it, and share a crisp GIF or MP4 in seconds.
               </p>
               <DownloadButton placement="hero" className="mt-4" />
-              <div className="text-muted-foreground grid gap-2 font-mono text-xs text-balance">
-                <span>Free and open source · macOS 15 or later · Apple Silicon and Intel</span>
-                <span className="flex items-center justify-center gap-2">
-                  <a href="#download" className="hover:text-foreground transition-colors duration-300">
-                    Install via Homebrew
+              {/* Two groups, facts then links, so a narrow screen wraps between them rather than mid-list. */}
+              <p className="text-muted-foreground flex flex-wrap items-center justify-center gap-x-3 gap-y-2 font-mono text-xs">
+                <span className="flex items-center gap-x-3">
+                  <span>Free and open source</span>
+                  <span aria-hidden="true" className="bg-line-strong h-3 w-px" />
+                  <span>macOS 15+</span>
+                </span>
+                <span aria-hidden="true" className="bg-line-strong hidden h-3 w-px sm:block" />
+                <span className="flex items-center gap-x-3">
+                  <a href="#download" className="hover:text-foreground underline underline-offset-4 transition-colors duration-300">
+                    Homebrew
                   </a>
-                  <span aria-hidden="true">|</span>
-                  <a href={releasesURL} className="hover:text-foreground transition-colors duration-300">
-                    All releases
+                  <span aria-hidden="true" className="bg-line-strong h-3 w-px" />
+                  <a href={releasesURL} className="hover:text-foreground underline underline-offset-4 transition-colors duration-300">
+                    Releases
                   </a>
                 </span>
-              </div>
+              </p>
             </div>
           </section>
 
           <section aria-labelledby="demo-title" className="pb-24">
             <SectionHeading
               id="demo-title"
-              title="Take the shot, not the detour."
-              lede="The area picker on this page works the way it does on your Mac."
-              className="mx-auto mb-16 text-center"
+              title="Take the shot, not the detour"
+              lede="The area picker on this page works the way it does on your Mac"
+              className="mx-auto mb-10 text-center"
             />
             {/* The desk tips up into place, like a lid opening. It stays fully visible throughout. */}
             <div className="keycap desk-open rounded-4xl p-2">
@@ -192,7 +185,7 @@ function Home() {
             </p>
           </section>
 
-          <Section id="features" title="It's not about recording more." lede="It's about sharing what you meant to show, the first time.">
+          <Section id="features" title="Made for the clip you'll share" lede="Short recordings for a README, a chat or a bug report">
             {/* Two staggered rows, like keys on a keyboard. */}
             <ul className="grid gap-6">
               {[keys.slice(0, 3), keys.slice(3)].map((row, rowIndex) => (
@@ -201,14 +194,15 @@ function Home() {
                     <article
                       key={title}
                       style={ringStop(rowIndex * 3 + index, keys.length)}
-                      className="keycap tone ease-out-quint grid content-between gap-6 rounded-xl p-8 transition-transform duration-500 hover:-translate-y-1 sm:min-h-48"
+                      className="keycap tone grid content-start gap-8 rounded-xl p-8"
                     >
                       <span className="grid size-12 place-items-center rounded-xl bg-(--tone-wash) text-(--tone-deep) shadow-[inset_0_0_0_1px_color-mix(in_oklch,var(--tone)_18%,transparent)]">
                         <Icon className="size-6" weight="duotone" aria-hidden="true" />
                       </span>
-                      <p className="text-muted-foreground text-lg">
-                        <b className="text-foreground font-medium">{title}</b> {text}
-                      </p>
+                      <div className="grid gap-1 text-lg">
+                        <h3 className="font-medium">{title}</h3>
+                        <p className="text-muted-foreground">{text}</p>
+                      </div>
                     </article>
                   ))}
                 </li>
@@ -218,8 +212,8 @@ function Home() {
 
           <Section
             id="capture"
-            title="Pick exactly what to record."
-            lede="ScreenCaptureKit writes H.264 straight to disk, so what you see in the editor is the file itself."
+            title="Pick exactly what to record"
+            lede="ScreenCaptureKit writes H.264 straight to disk, so what you see in the editor is the file itself"
           >
             <div className="grid gap-6 md:grid-cols-2">
               <Frame
@@ -275,7 +269,7 @@ function Home() {
 
           <Section
             id="editor"
-            title="Trim it while it loops."
+            title="Trim it while it loops"
             lede="The recording plays on repeat as soon as you stop. Hover the track to see a frame before you commit."
           >
             <article className="keycap grid items-center gap-12 rounded-2xl p-8 sm:p-10 lg:grid-cols-12 lg:gap-16">
@@ -302,7 +296,7 @@ function Home() {
 
           <Section
             id="export"
-            title="Four formats, no extra downloads."
+            title="Four formats, no extra downloads"
             lede="VideoToolbox for video, ImageIO for animated images. Both already ship with macOS."
           >
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -337,7 +331,14 @@ function Home() {
                     ))}
                   </div>
                 }
-              />
+              >
+                <Points
+                  items={[
+                    "Every scale option shows the size you'll get, down to a third of the original.",
+                    "Set the frame rate up to the recording's own, 30 or 60 fps.",
+                  ]}
+                />
+              </Frame>
               <Frame
                 title="Send it where it's going"
                 visual={
@@ -376,8 +377,8 @@ function Home() {
 
           <Section
             id="install"
-            title="Download, drag, record."
-            lede="A signed, notarized disk image, built from the public source by GitHub Actions."
+            title="Download, drag, record"
+            lede="A signed, notarized disk image, built from the public source by GitHub Actions"
           >
             <ol className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {[
@@ -414,7 +415,7 @@ function Home() {
             </ul>
           </Section>
 
-          <Section id="faq" title="Questions, answered." lede="Coming from Kap, or choosing between recorders.">
+          <Section id="faq" title="Questions, answered" lede="Coming from Kap, or choosing between recorders">
             <dl className="grid gap-6 md:grid-cols-2">
               {faq.map(({ question, answer }) => (
                 <div key={question} className="keycap grid content-start gap-3 rounded-xl p-8">
@@ -427,15 +428,13 @@ function Home() {
 
           <section
             aria-labelledby="closing-title"
-            onPointerMove={followPointer}
             id="download"
-            className="relative isolate grid scroll-mt-24 justify-items-center gap-8 pt-24 pb-32 text-center"
+            className="grid scroll-mt-24 justify-items-center gap-8 pt-24 pb-32 text-center"
           >
-            <DotField />
             <span className="keycap grid size-20 place-items-center rounded-2xl">
               <KapRing className="size-10" />
             </span>
-            <SectionHeading id="closing-title" title="Record your first clip." lede="Free, open source, and installed in under a minute." />
+            <SectionHeading id="closing-title" title="Record your first clip" lede="Free, open source, and installed in under a minute" />
             <div className="grid w-full justify-items-center gap-4">
               <DownloadButton placement="closing" />
               <span className="text-muted-foreground font-mono text-xs">or with Homebrew</span>
