@@ -16,7 +16,6 @@ import {
 } from "@phosphor-icons/react";
 import { createFileRoute } from "@tanstack/react-router";
 import { cn } from "cn";
-import { motion } from "motion/react";
 import type { CSSProperties, PointerEvent, ReactNode } from "react";
 
 import { AreaPickerDemo } from "@/components/area-picker-demo";
@@ -27,17 +26,30 @@ import { Frame, Points, Section, SectionHeading } from "@/components/section";
 import { TrimDemo } from "@/components/trim-demo";
 import { useActiveSection } from "@/hooks/useActiveSection";
 import { captureEvent } from "@/lib/analytics";
+import { faq } from "@/lib/faq";
 import { changelogURL, kapURL, licenseURL, releasesURL, repositoryURL } from "@/lib/site";
 
-export const Route = createFileRoute("/")({ component: Home });
+const faqStructuredData = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faq.map(({ question, answer }) => ({
+    "@type": "Question",
+    name: question,
+    acceptedAnswer: { "@type": "Answer", text: answer },
+  })),
+};
 
-const ease = [0.22, 1, 0.36, 1] as const;
+export const Route = createFileRoute("/")({
+  head: () => ({ scripts: [{ type: "application/ld+json", children: JSON.stringify(faqStructuredData) }] }),
+  component: Home,
+});
 
 const navigation = [
   ["features", "Features"],
   ["editor", "Editor"],
   ["export", "Export"],
   ["install", "Install"],
+  ["faq", "FAQ"],
 ] as const;
 
 /** Six keys in two staggered rows, like a keyboard: a bold claim, then the plain reason. */
@@ -139,12 +151,8 @@ function Home() {
         <main id="main">
           <section id="top" aria-labelledby="hero-title" onPointerMove={followPointer} className="relative isolate pt-24 pb-16 text-center sm:pt-32">
             <DotField />
-            <motion.div
-              className="mx-auto grid max-w-170 justify-items-center gap-6"
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, ease }}
-            >
+            {/* A CSS entrance, so the prerendered headline plays on first paint instead of waiting hidden for JavaScript. */}
+            <div className="animate-in fade-in slide-in-from-bottom-6 mx-auto grid max-w-170 justify-items-center gap-6 duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none">
               <h1 id="hero-title" className="text-hero text-5xl font-semibold tracking-[-0.04em] sm:text-7xl">
                 Record any part of your Mac.
               </h1>
@@ -164,7 +172,7 @@ function Home() {
                   </a>
                 </span>
               </div>
-            </motion.div>
+            </div>
           </section>
 
           <section aria-labelledby="demo-title" className="pb-24">
@@ -175,15 +183,9 @@ function Home() {
               className="mx-auto mb-16 text-center"
             />
             {/* The desk tips up into place, like a lid opening. It stays fully visible throughout. */}
-            <motion.div
-              className="keycap rounded-4xl p-2"
-              style={{ transformPerspective: 1400 }}
-              initial={{ rotateX: 16, y: 48, scale: 0.96 }}
-              animate={{ rotateX: 0, y: 0, scale: 1 }}
-              transition={{ duration: 1.1, delay: 0.3, ease }}
-            >
+            <div className="keycap desk-open rounded-4xl p-2">
               <AreaPickerDemo />
-            </motion.div>
+            </div>
             <p className="text-muted-foreground mt-4 flex items-center justify-center gap-2 text-center text-sm">
               <CursorClickIcon className="size-4 flex-none" aria-hidden="true" />
               Interactive demo. Drag the area, pull a handle, then press the red button to record.
@@ -410,6 +412,17 @@ function Home() {
                 </li>
               ))}
             </ul>
+          </Section>
+
+          <Section id="faq" title="Questions, answered." lede="Coming from Kap, or choosing between recorders.">
+            <dl className="grid gap-6 md:grid-cols-2">
+              {faq.map(({ question, answer }) => (
+                <div key={question} className="keycap grid content-start gap-3 rounded-xl p-8">
+                  <dt className="text-lg font-medium text-balance">{question}</dt>
+                  <dd className="text-muted-foreground text-pretty">{answer}</dd>
+                </div>
+              ))}
+            </dl>
           </Section>
 
           <section

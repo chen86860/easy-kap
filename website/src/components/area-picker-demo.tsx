@@ -4,6 +4,7 @@ import { type PointerEvent, useRef, useState } from "react";
 
 import { AppleLogo } from "@/components/apple-logo";
 import { useElementSize } from "@/hooks/useElementSize";
+import { useClock } from "@/hooks/useClock";
 import { useNow } from "@/hooks/useNow";
 import { fit, type Handle, handles, moved, pointSize, type Rect, resized } from "@/lib/selection";
 import { timecode } from "@/lib/timecode";
@@ -48,7 +49,7 @@ export function AreaPickerDemo() {
   const drag = useRef<Drag | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const now = useNow(startedAt !== null);
-  const clock = useNow(true, 10_000);
+  const clock = useClock();
 
   const isRecording = startedAt !== null;
   const rect = size ? fit(custom ?? defaultRect(size.width, size.height), { ...size, top: menuBarHeight }, minimumSize) : null;
@@ -110,7 +111,7 @@ export function AreaPickerDemo() {
               </span>
               {isRecording && <span className="font-mono tabular-nums">{timecode(elapsed)}</span>}
             </button>
-            <span className="font-mono">{clockFormat.format(clock)}</span>
+            <span className="font-mono">{clock !== null && clockFormat.format(clock)}</span>
           </div>
         </div>
 
