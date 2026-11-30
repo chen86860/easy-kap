@@ -209,7 +209,6 @@
   }
   html {
     caret-color: var(--violet);
-    scrollbar-color: color-mix(in oklch, var(--violet) 35%, var(--line-strong)) transparent;
   }
   /* Fine film grain over everything, so the color washes read as a printed surface rather than flat fills. */
   body::after {
@@ -252,6 +251,19 @@
 .chart-bar {
   animation: grow 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite alternate;
   transform-origin: bottom;
+}
+
+/* The demo desk tips up into place, like a lid opening. CSS, so it starts on first paint rather than after hydration. */
+@keyframes desk-open {
+  from {
+    transform: perspective(1400px) translateY(48px) scale(0.96) rotateX(16deg);
+  }
+  to {
+    transform: perspective(1400px);
+  }
+}
+.desk-open {
+  animation: desk-open 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
 }
 
 @media (prefers-reduced-motion: reduce) {
