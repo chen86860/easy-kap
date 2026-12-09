@@ -7,9 +7,14 @@ final class EditorModel {
   enum ExportState {
     case idle
     case exporting(progress: Double)
-    /// `note` describes what happened after converting, e.g. "Copied to Clipboard".
-    case finished(URL, note: String?)
+    /// `delivery` is what happened after converting, e.g. "Copied to Clipboard"; `nil` when saved to disk.
+    case finished(URL, options: ExportOptions, delivery: Delivery?)
     case failed(String)
+  }
+
+  struct Delivery {
+    let message: String
+    let succeeded: Bool
   }
 
   enum Destination: Hashable {
@@ -241,7 +246,7 @@ final class EditorModel {
           "fps": options.fps,
           "muted": options.isMuted
         ])
-        exportState = .finished(destination, note: await deliver(destination, to: target))
+        exportState = .finished(destination, options: options, delivery: await deliver(destination, to: target))
       } catch is CancellationError {
         Telemetry.capture("export_cancelled", ["format": options.format.rawValue, "destination": target.telemetryName])
         exportState = .idle
@@ -252,20 +257,20 @@ final class EditorModel {
     }
   }
 
-  private func deliver(_ file: URL, to target: Destination) async -> String? {
+  private func deliver(_ file: URL, to target: Destination) async -> Delivery? {
     switch target {
     case .saveToDisk:
       return nil
     case .copyToClipboard:
       NSPasteboard.general.clearContents()
       NSPasteboard.general.writeObjects([file as NSURL])
-      return String(localized: "Copied to Clipboard")
+      return Delivery(message: String(localized: "Copied to Clipboard"), succeeded: true)
     case .openWith(let application):
       do {
         try await NSWorkspace.shared.open([file], withApplicationAt: application, configuration: NSWorkspace.OpenConfiguration())
-        return String(localized: "Opened in \(OpenWithApplications.name(of: application))")
+        return Delivery(message: String(localized: "Opened in \(OpenWithApplications.name(of: application))"), succeeded: true)
       } catch {
-        return error.localizedDescription
+        return Delivery(message: error.localizedDescription, succeeded: false)
       }
     }
   }

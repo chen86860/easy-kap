@@ -199,60 +199,6 @@ struct EditorView: View {
 
 }
 
-private struct ExportStatusSheet: View {
-  let model: EditorModel
-
-  var body: some View {
-    VStack(spacing: 16) {
-      switch model.exportState {
-      case .idle:
-        EmptyView()
-      case .exporting(let progress):
-        Text("Converting to \(model.format.title)…").font(.headline)
-        ProgressView(value: progress)
-        Text(progress.formatted(.percent.precision(.fractionLength(0))))
-          .font(.callout.monospacedDigit())
-          .foregroundStyle(.secondary)
-        Button("Cancel", role: .cancel, action: model.cancelExport)
-          .keyboardShortcut(.cancelAction)
-      case let .finished(url, note):
-        Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
-          .resizable()
-          .frame(width: 64, height: 64)
-        VStack(spacing: 4) {
-          Text(note ?? url.lastPathComponent)
-            .font(.headline)
-            .lineLimit(2)
-            .multilineTextAlignment(.center)
-          if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize {
-            Text(size.formatted(.byteCount(style: .file))).foregroundStyle(.secondary)
-          }
-        }
-        HStack {
-          if note == nil {
-            Button("Copy") {
-              NSPasteboard.general.clearContents()
-              NSPasteboard.general.writeObjects([url as NSURL])
-            }
-            Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
-          }
-          Button("Done", action: model.dismissExportResult).keyboardShortcut(.defaultAction)
-        }
-      case .failed(let message):
-        Image(systemName: "exclamationmark.triangle.fill")
-          .font(.system(size: 40))
-          .foregroundStyle(.orange)
-        Text("Conversion Failed").font(.headline)
-        Text(message).foregroundStyle(.secondary).multilineTextAlignment(.center)
-        Button("OK", action: model.dismissExportResult).keyboardShortcut(.defaultAction)
-      }
-    }
-    .padding(24)
-    .frame(width: 340)
-    .interactiveDismissDisabled(model.isExporting)
-  }
-}
-
 private struct NumberField: View {
   let value: Int
   let onCommit: (Int) -> Void
