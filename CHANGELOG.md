@@ -6,6 +6,12 @@ Every release needs a section here before its tag is pushed: the release workflo
 
 ## [Unreleased]
 
+## [0.1.11] - 2026-12-09
+
+### Changed
+
+- Easy Kap checks for updates every 2 hours instead of once a day, so new versions show up sooner.
+
 ## [0.1.10] - 2026-12-09
 
 ### Changed
@@ -115,7 +121,8 @@ The first public release of Easy Kap, a native rewrite of Kap.
 
 Tagged but never released: the build crashed the Swift 6.3 compiler in Xcode 26.6. Version 0.1.1 contains the fix.
 
-[Unreleased]: https://github.com/chen86860/easy-kap/compare/v0.1.10...HEAD
+[Unreleased]: https://github.com/chen86860/easy-kap/compare/v0.1.11...HEAD
+[0.1.11]: https://github.com/chen86860/easy-kap/compare/v0.1.10...v0.1.11
 [0.1.10]: https://github.com/chen86860/easy-kap/compare/v0.1.9...v0.1.10
 [0.1.9]: https://github.com/chen86860/easy-kap/compare/v0.1.8...v0.1.9
 [0.1.8]: https://github.com/chen86860/easy-kap/compare/v0.1.7...v0.1.8
