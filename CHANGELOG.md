@@ -6,6 +6,17 @@ Every release needs a section here before its tag is pushed: the release workflo
 
 ## [Unreleased]
 
+## [0.1.10] - 2026-12-09
+
+### Changed
+
+- After converting, the result shows a preview of the export that you can drag straight into another app, along with its size, length, frame rate and the folder it was saved in. Click the folder to show the file in Finder.
+- **Copy** is now the main button after converting (⌘C). It confirms with "Copied" and closes the window. **Show in Finder** has ⌘R, and Esc closes.
+
+### Fixed
+
+- When **Open With** fails to open the export, the result shows a warning instead of a success checkmark.
+
 ## [0.1.9] - 2026-11-24
 
 ### Added
@@ -104,7 +115,8 @@ The first public release of Easy Kap, a native rewrite of Kap.
 
 Tagged but never released: the build crashed the Swift 6.3 compiler in Xcode 26.6. Version 0.1.1 contains the fix.
 
-[Unreleased]: https://github.com/chen86860/easy-kap/compare/v0.1.9...HEAD
+[Unreleased]: https://github.com/chen86860/easy-kap/compare/v0.1.10...HEAD
+[0.1.10]: https://github.com/chen86860/easy-kap/compare/v0.1.9...v0.1.10
 [0.1.9]: https://github.com/chen86860/easy-kap/compare/v0.1.8...v0.1.9
 [0.1.8]: https://github.com/chen86860/easy-kap/compare/v0.1.7...v0.1.8
 [0.1.7]: https://github.com/chen86860/easy-kap/compare/v0.1.6...v0.1.7
