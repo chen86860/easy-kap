@@ -52,6 +52,8 @@ targets:
         SUFeedURL: https://github.com/chen86860/easy-kap/releases/latest/download/appcast.xml
         SUPublicEDKey: JfuTesPJdPI3TDwiPV0WV3YMSrNeWbXTC3j0biW2yzY=
         SUEnableAutomaticChecks: true
+        # Seconds between automatic update checks: every 2 hours, instead of Sparkle's daily default.
+        SUScheduledCheckInterval: 7200
     entitlements:
       path: Kap/Kap.entitlements
       properties:
